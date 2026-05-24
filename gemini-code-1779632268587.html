@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WeFi — Sneller. Eerlijker. Van jou.</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --turq: #008F8A; --pink: #C4186E; --purple: #6B22A8; --purple-mid: #8B3FCA;
+    --bg: #F5F0FF; --dark: #EDE7FA; --dark2: #E2D9F5;
+    --white: #1A0E2E; --muted: #5A5070;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--white); font-family: "DM Sans", sans-serif; font-weight: 300; line-height: 1.7; overflow-x: hidden; }
+  body::before {
+    content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background: radial-gradient(ellipse 60% 50% at 10% 20%, rgba(139,63,202,0.08) 0%, transparent 70%),
+                radial-gradient(ellipse 50% 40% at 90% 80%, rgba(0,143,138,0.06) 0%, transparent 65%),
+                radial-gradient(ellipse 40% 35% at 80% 10%, rgba(196,24,110,0.05) 0%, transparent 60%);
+  }
+
+  /* LANG */
+  .lang { display: none; }
+  .lang.active { display: block; }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 1.2rem 3rem;
+    background: rgba(245,240,255,0.97);
+    border-bottom: 1px solid rgba(139,63,202,0.2);
+  }
+  .logo {
+    font-family: "Syne", sans-serif; font-weight: 800; font-size: 1.4rem;
+    background: linear-gradient(90deg, var(--turq), var(--pink));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .nav-right { display: flex; align-items: center; gap: 1rem; }
+  .lang-switcher { display: flex; flex-direction: row; gap: 0.4rem; }
+  .lang-btn {
+    font-family: "Syne", sans-serif; font-size: 0.8rem; font-weight: 700;
+    letter-spacing: 0.04em; text-transform: uppercase;
+    background: rgba(255,255,255,0.6); border: 1px solid rgba(139,63,202,0.2);
+    color: var(--muted); padding: 0.35rem 0.9rem; border-radius: 100px;
+    cursor: pointer; transition: all 0.2s; white-space: nowrap;
+  }
+  .lang-btn.active, .lang-btn:hover { border-color: var(--turq); color: var(--turq); background: rgba(0,143,138,0.08); }
+  .nav-cta {
+    font-family: "Syne", sans-serif; font-size: 0.82rem; font-weight: 700;
+    letter-spacing: 0.07em; text-transform: uppercase;
+    background: linear-gradient(90deg, var(--pink), var(--purple-mid));
+    color: #fff; padding: 0.6rem 1.3rem; border-radius: 100px; text-decoration: none;
+    box-shadow: 0 2px 12px rgba(196,24,110,0.2); transition: opacity 0.2s; white-space: nowrap;
+  }
+  .nav-cta:hover { opacity: 0.85; }
+
+  /* HERO */
+  .hero { position: relative; z-index: 1; min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 9rem 3rem 5rem; }
+  .hero-label { font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--turq); margin-bottom: 1.8rem; display: block; animation: fadeUp 0.7s ease both; }
+  .hero h1 { font-family: "Syne", sans-serif; font-size: clamp(2.6rem, 6.5vw, 5.5rem); font-weight: 800; line-height: 1.05; letter-spacing: -0.03em; max-width: 820px; animation: fadeUp 0.7s 0.08s ease both; }
+  .hero h1 em { font-style: normal; background: linear-gradient(90deg, var(--turq), var(--pink)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .hero-body { font-size: 1.1rem; color: rgba(26,14,46,0.6); max-width: 480px; margin-top: 1.6rem; animation: fadeUp 0.7s 0.16s ease both; }
+  .hero-cta { display: inline-block; margin-top: 2.4rem; font-family: "Syne", sans-serif; font-weight: 700; font-size: 1rem; background: linear-gradient(90deg, var(--pink), var(--purple-mid)); color: #fff; padding: 1rem 2.4rem; border-radius: 100px; text-decoration: none; box-shadow: 0 4px 20px rgba(196,24,110,0.25); animation: fadeUp 0.7s 0.22s ease both; }
+  .hero-cta:hover { opacity: 0.85; }
+
+  /* DIVIDER */
+  .divider { position: relative; z-index: 1; height: 1px; margin: 0 3rem; background: linear-gradient(90deg, transparent, rgba(139,63,202,0.3), rgba(0,143,138,0.2), transparent); }
+
+  /* SECTIONS */
+  section { position: relative; z-index: 1; }
+  .sec-label { font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--turq); display: block; margin-bottom: 1rem; }
+  h2 { font-family: "Syne", sans-serif; font-size: clamp(1.7rem, 3.5vw, 2.6rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; max-width: 640px; }
+
+  /* PROBLEEM */
+  .problem { padding: 6rem 3rem; background: rgba(237,231,250,0.7); }
+  .problem-body { font-size: 1rem; color: rgba(242,238,249,0.5); max-width: 540px; margin-top: 1rem; }
+  .problem-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px,1fr)); gap: 1.2rem; margin-top: 2.5rem; }
+  .fault { border: 1px solid rgba(196,24,110,0.2); background: rgba(255,255,255,0.7); padding: 2rem; border-radius: 12px; position: relative; overflow: hidden; transition: border-color 0.2s; }
+  .fault:hover { border-color: rgba(255,77,141,0.35); }
+  .fault-x { color: var(--pink); font-size: 1.2rem; margin-bottom: 0.8rem; display: block; }
+  .fault h3 { font-family: "Syne", sans-serif; font-size: 1rem; font-weight: 700; margin-bottom: 0.4rem; }
+  .fault p { font-size: 0.88rem; color: var(--muted); }
+  .problem-quote { margin-top: 2.5rem; border-left: 3px solid var(--pink); padding: 1.6rem 2rem; background: rgba(255,77,141,0.06); border-radius: 0 10px 10px 0; max-width: 620px; }
+  .problem-quote p { font-size: 1.05rem; font-style: italic; color: rgba(26,14,46,0.75); line-height: 1.7; }
+
+  /* OUD SYSTEEM */
+  .old-system { padding: 4rem 3rem; background: rgba(226,217,245,0.8); }
+  .old-stat { display: flex; align-items: center; gap: 2rem; flex-wrap: wrap; margin-top: 2rem; padding: 2rem 2.5rem; border: 1px solid rgba(196,24,110,0.18); border-radius: 12px; background: rgba(255,255,255,0.6); }
+  .old-num { font-family: "Syne", sans-serif; font-size: 3.5rem; font-weight: 800; background: linear-gradient(135deg, var(--pink), var(--purple-mid)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; line-height: 1; flex-shrink: 0; }
+  .old-text { font-size: 0.95rem; color: rgba(26,14,46,0.65); max-width: 480px; }
+  .old-text strong { color: rgba(26,14,46,0.95); font-weight: 600; }
+
+  /* OPLOSSING */
+  .solution { padding: 6rem 3rem; }
+  .solution-intro { font-size: 1rem; color: rgba(26,14,46,0.6); max-width: 520px; margin-top: 0.8rem; }
+  .reasons { display: flex; flex-direction: column; margin-top: 3rem; border-radius: 12px; overflow: hidden; border: 1px solid rgba(139,63,202,0.25); }
+  .reason { display: grid; grid-template-columns: 3.5rem 1fr; gap: 1.5rem; padding: 2rem 2.5rem; border-bottom: 1px solid rgba(123,47,190,0.12); background: rgba(255,255,255,0.5); transition: background 0.2s; }
+  .reason:last-child { border-bottom: none; }
+  .reason:hover { background: rgba(139,63,202,0.08); }
+  .reason-num { font-family: "Syne", sans-serif; font-size: 2rem; font-weight: 800; background: linear-gradient(135deg, var(--turq), var(--purple-mid)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; line-height: 1; padding-top: 0.1rem; }
+  .reason h3 { font-family: "Syne", sans-serif; font-size: 1.05rem; font-weight: 700; margin-bottom: 0.35rem; }
+  .reason p { font-size: 0.9rem; color: var(--muted); }
+
+  /* WAT JE KRIJGT */
+  .wat-je-krijgt { padding: 6rem 3rem; background: rgba(226,217,245,0.9); }
+  .voordelen-list { display: flex; flex-direction: column; margin-top: 3rem; border-radius: 12px; overflow: hidden; border: 1px solid rgba(0,143,138,0.25); }
+  .voordeel { display: grid; grid-template-columns: 4rem 1fr; gap: 1.5rem; padding: 2.2rem 2.5rem; border-bottom: 1px solid rgba(0,212,200,0.08); background: rgba(255,255,255,0.5); transition: background 0.2s; position: relative; }
+  .voordeel::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: linear-gradient(to bottom, var(--turq), var(--purple-mid)); opacity: 0; transition: opacity 0.2s; }
+  .voordeel:hover { background: rgba(0,143,138,0.04); }
+  .voordeel:hover::before { opacity: 1; }
+  .voordeel:last-child { border-bottom: none; }
+  .voordeel-num { font-family: "Syne", sans-serif; font-size: 2.2rem; font-weight: 800; background: linear-gradient(135deg, var(--turq), var(--purple-mid)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; line-height: 1; padding-top: 0.15rem; }
+  .voordeel h3 { font-family: "Syne", sans-serif; font-size: 1.05rem; font-weight: 700; margin-bottom: 0.4rem; }
+  .voordeel p { font-size: 0.9rem; color: var(--muted); line-height: 1.65; }
+  .voordeel-tags { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
+  .voordeel-tags span { font-size: 0.75rem; background: rgba(0,143,138,0.1); border: 1px solid rgba(0,143,138,0.25); color: var(--turq); padding: 0.25rem 0.7rem; border-radius: 100px; }
+
+  /* WEFI SIGN */
+  .wefi-sign {
+    position: relative; z-index: 1;
+    padding: 4rem 3rem; text-align: center;
+    background: rgba(139,63,202,0.06);
+    border-top: 1px solid rgba(139,63,202,0.15);
+    border-bottom: 1px solid rgba(139,63,202,0.15);
+  }
+  .wefi-sign-inner { display: inline-block; }
+  .wefi-logo-big {
+    font-family: "Syne", sans-serif; font-size: clamp(3.5rem, 9vw, 7rem);
+    font-weight: 800; letter-spacing: -0.04em; line-height: 1.1;
+    background: linear-gradient(135deg, var(--turq), var(--pink), var(--purple-mid));
+    background-size: 200% auto;
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: shimmer 4s linear infinite;
+  }
+  .wefi-logo-big span { -webkit-text-fill-color: transparent; }
+  .wefi-tagline-nl, .wefi-tagline-de, .wefi-tagline-en {
+    font-family: "Syne", sans-serif; font-size: 1rem; font-weight: 600;
+    letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--purple-mid); margin-top: 0.5rem;
+  }
+  @keyframes shimmer {
+    from { background-position: 0% center; }
+    to { background-position: 200% center; }
+  }
+
+  /* FOUNDERS */
+  .founders { padding: 6rem 3rem; background: rgba(237,231,250,0.8); }
+  .founders-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(260px,1fr));
+    gap: 1.5rem; margin-top: 3rem;
+  }
+  .founder-card {
+    display: flex; gap: 1.2rem; align-items: flex-start;
+    background: rgba(255,255,255,0.7);
+    border: 1px solid rgba(139,63,202,0.2);
+    border-radius: 12px; padding: 1.8rem;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .founder-card:hover { border-color: rgba(0,212,200,0.3); transform: translateY(-3px); }
+  .founder-avatar {
+    font-family: "Syne", sans-serif; font-size: 0.85rem; font-weight: 800;
+    width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, var(--purple), var(--turq));
+    color: #fff; letter-spacing: 0.02em;
+  }
+  .founder-info h3 { font-family: "Syne", sans-serif; font-size: 1rem; font-weight: 700; margin-bottom: 0.2rem; }
+  .founder-role { font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--turq); display: block; margin-bottom: 0.6rem; }
+  .founder-info p { font-size: 0.87rem; color: var(--muted); line-height: 1.6; }
+  .founder-info p strong { color: var(--white); font-weight: 500; }
+
+  /* COMMUNITY */
+  .community { padding: 6rem 3rem; background: rgba(237,231,250,0.7); }
+  .community-intro { font-size: 1rem; color: rgba(26,14,46,0.6); max-width: 520px; margin-top: 0.8rem; }
+  .community-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px,1fr)); gap: 1.5rem; margin-top: 3rem; }
+  .community-card { background: rgba(255,255,255,0.7); border: 1px solid rgba(0,143,138,0.2); border-radius: 12px; padding: 2rem; transition: border-color 0.2s, transform 0.2s; }
+  .community-card:hover { border-color: rgba(0,212,200,0.3); transform: translateY(-3px); }
+  .community-icon { font-size: 1.8rem; margin-bottom: 1rem; display: block; }
+  .community-card h3 { font-family: "Syne", sans-serif; font-size: 1rem; font-weight: 700; margin-bottom: 0.4rem; }
+  .community-card p { font-size: 0.87rem; color: var(--muted); line-height: 1.6; }
+
+  /* SAMENVATTING */
+  .summary { padding: 5rem 3rem; background: rgba(237,231,250,0.7); }
+  .summary-box { border-left: 3px solid var(--purple-mid); border-radius: 0; padding: 2.5rem 3rem; background: rgba(139,63,202,0.06); border-radius: 0 12px 12px 0; max-width: 680px; }
+  .summary-box p { font-size: 1.2rem; line-height: 1.75; color: rgba(26,14,46,0.85); }
+  .summary-box strong { color: var(--turq); font-weight: 500; }
+  .summary-box strong.pink { color: var(--pink); }
+
+  /* OVER MIJ */
+  .about { padding: 6rem 3rem; background: rgba(226,217,245,0.9); }
+  .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; margin-top: 3rem; align-items: start; }
+  .about-photo { width: 100%; max-width: 300px; border-radius: 12px; border: 2px solid rgba(139,63,202,0.35); box-shadow: 0 4px 24px rgba(139,63,202,0.15); object-fit: cover; aspect-ratio: 3/4; display: block; }
+  .about-name { font-family: "Syne", sans-serif; font-size: 1.1rem; font-weight: 700; background: linear-gradient(90deg, var(--turq), var(--pink)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-top: 1rem; display: block; }
+  .about-sub { font-size: 0.82rem; color: var(--muted); margin-top: 0.2rem; display: block; }
+  .about-text p { font-size: 0.95rem; color: rgba(26,14,46,0.75); line-height: 1.8; margin-bottom: 1.1rem; }
+  .about-intro { font-size: 1.1rem !important; color: rgba(26,14,46,0.9) !important; font-style: italic; padding-left: 1.2rem; border-left: 2px solid var(--purple-mid); border-radius: 0; }
+  .about-cards { display: flex; flex-direction: column; gap: 1.2rem; margin-top: 2rem; }
+  .about-card { background: rgba(255,255,255,0.7); border: 1px solid rgba(139,63,202,0.2); border-radius: 12px; padding: 1.6rem; transition: border-color 0.2s; }
+  .about-card:hover { border-color: rgba(123,47,190,0.35); }
+  .about-icon { font-size: 1.4rem; display: block; margin-bottom: 0.6rem; }
+  .about-card h3 { font-family: "Syne", sans-serif; font-size: 0.95rem; font-weight: 700; margin-bottom: 0.3 Orientatie; }
+  .about-card p { font-size: 0.85rem; color: var(--muted); line-height: 1.6; }
+
+  /* CONTACT */
+  .contact { padding: 6rem 3rem; background: rgba(237,231,250,0.8); text-align: center; }
+  .contact h2 { margin: 0 auto 0.8rem; }
+  .contact-sub { color: rgba(26,14,46,0.6); font-size: 1rem; margin-bottom: 2.5rem; max-width: 480px; margin-left: auto; margin-right: auto; }
+  .contact-buttons { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; margin-bottom: 1.5rem; }
+  .wa-btn { display: inline-flex; align-items: center; gap: 0.7rem; font-family: "Syne", sans-serif; font-weight: 700; font-size: 1rem; background: #25D366; color: #fff; padding: 1rem 2.2rem; border-radius: 100px; text-decoration: none; box-shadow: 0 4px 16px rgba(37,211,102,0.25); transition: opacity 0.2s; }
+  .wa-btn:hover { opacity: 0.85; }
+  .register-btn { display: inline-flex; align-items: center; gap: 0.7rem; font-family: "Syne", sans-serif; font-weight: 700; font-size: 1rem; background: linear-gradient(90deg, var(--pink), var(--purple-mid)); color: #fff; padding: 1rem 2.2rem; border-radius: 100px; text-decoration: none; box-shadow: 0 4px 20px rgba(196,24,110,0.25); transition: opacity 0.2s; }
+  .register-btn:hover { opacity: 0.85; }
+  .risk-note { font-size: 0.73rem; color: rgba(242,238,249,0.2); }
+
+  /* FOOTER */
+  footer { background: rgba(226,217,245,0.98); border-top: 1px solid rgba(139,63,202,0.2); padding: 2rem 3rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.8rem; position: relative; z-index: 1; }
+  footer p { font-size: 0.78rem; color: var(--muted); }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.65s ease, transform 0.65s ease; }
+  .reveal.visible { opacity: 1; transform: none; }
+
+  @media (max-width: 700px) {
+    nav { padding: 1rem 1.2rem; }
+    .lang-switcher { gap: 0.2rem; }
+    .lang-btn { padding: 0.3rem 0.6rem; font-size: 0.75rem; }
+    .hero, .problem, .solution, .old-system, .wat-je-krijgt, .community, .summary, .about, .contact { padding-left: 1.4rem; padding-right: 1.4rem; }
+    .divider { margin: 0 1.4rem; }
+    .about-grid { grid-template-columns: 1fr; gap: 2rem; }
+    .about-photo { max-width: 100%; }
+    footer { flex-direction: column; text-align: center; }
+    .nav-cta { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">WeFi — The Future is Now</div>
+  <div class="nav-right">
+    <div class="lang-switcher">
+      <button class="lang-btn active" data-lang="nl" onclick="setLang('nl')">🇳🇱 NL</button>
+      <button class="lang-btn" data-lang="de" onclick="setLang('de')">🇩🇪 DE</button>
+      <button class="lang-btn" data-lang="en" onclick="setLang('en')">🇬🇧 EN</button>
+    </div>
+    <a href="https://app.wefi.co/register?ref=ba0mv9yjo5" class="nav-cta" target="_blank" id="nav-cta-text">Probeer het zelf</a>
+  </div>
+</nav>
+
+
+<div id="nl" class="lang active">
+
+<section class="hero">
+  <span class="hero-label">Financieel anders denken</span>
+  <h1>De snelheid van crypto.<br>Het gevoel van je <em>normale</em> bankapp.</h1>
+  <p class="hero-body">Wat banken jou nooit vertellen: ze zijn traag en ze beslissen over jouw geld. WeFi lost dat op.</p>
+  <a href="https://app.wefi.co/register?ref=ba0mv9yjo5" class="hero-cta" target="_blank">Zelf proberen →</a>
+</section>
+<div class="divider"></div>
+
+<section class="problem">
+  <span class="sec-label">Het probleem</span>
+  <h2>Wat banken jou nooit vertellen</h2>
+  <p class="problem-body">De meeste mensen realiseren dit niet — totdat het te laat is.</p>
+  <div class="problem-list">
+    <div class="fault"><span class="fault-x">✕</span><h3>Een bank kan failliet gaan</h3><p>Niet al jouw geld is gedekt. Bij een bankrun is er simpelweg niet genoeg om iedereen uit te betalen.</p></div>
+    <div class="fault"><span class="fault-x">✕</span><h3>De bank beslist over jóuw geld</h3><p>Ze bepalen hoeveel je mag opnemen en van wie je geld mag ontvangen.</p></div>
+    <div class="fault"><span class="fault-x">✕</span><h3>Ze controleren alles</h3><p>Voortdurend vragen over waar jouw geld vandaan komt.</p></div>
+    <div class="fault"><span class="fault-x">✕</span><h3>Nauwelijks rente</h3><p>Soms betaal jij om jouw geld te stallen. Ondertussen verdient de bank er zelf aan.</p></div>
+    <div class="fault"><span class="fault-x">✕</span><h3>Inflatie vreet je spaargeld op</h3><p>Je kunt niet opsparen tegen inflatie. Je geld staat stil terwijl de koopkracht daalt.</p></div>
+    <div class="fault"><span class="fault-x">✕</span><h3>Vanaf 2028: belasting op ongerealiseerd rendement</h3><p>Je betaalt belasting over winst die je nog niet eens hebt verzilverd.</p></div>
+  </div>
+  <div class="problem-quote"><p>"Kortom: Je geld staat te verstoffen, terwijl anderen eraan verdienen. Er moest een betere weg zijn — en die vond ik."</p></div>
+</section>
+
+<section class="old-system">
+  <span class="sec-label">Waarom banken zo traag zijn</span>
+  <h2>600 jaar oude infrastructuur</h2>
+  <div class="old-stat">
+    <div class="old-num">600+</div>
+    <p class="old-text">Moderne banken bestaan al sinds de <strong>15e eeuw</strong>. Het betalingsnetwerk SWIFT stamt uit <strong>1973</strong> en werkt in de kern nog hetzelfde. Die 3 dagen wachttijd? Geen technisch probleem — gewoon een systeem dat nooit is geüpdatet. WeFi wel.</p>
+  </div>
+</section>
+
+<section class="solution">
+  <span class="sec-label">Waarom WeFi werkt</span>
+  <h2>Drie redenen die het verschil maken</h2>
+  <p class="solution-intro">Geen lange lijst met features. Gewoon de drie dingen die er écht toe doen.</p>
+  <div class="reasons">
+    <div class="reason"><div class="reason-num">1</div><div><h3>Jij houdt zelf de controle</h3><p>Geen bank die je transactie kan blokkeren. Jij bepaalt what er met jouw geld gebeurt.</p></div></div>
+    <div class="reason"><div class="reason-num">2</div><div><h3>Geld is er in 3 seconden, niet 3 dagen</h3><p>Overmaken gaat razendsnel. Geen wachttijden, geen "werkdagen", geen gedoe.</p></div></div>
+    <div class="reason"><div class="reason-num">3</div><div><h3>Rente pakken zonder 10 crypto-apps te leren</h3><p>Je hoeft geen crypto-expert te zijn. WeFi werkt gewoon — als een normale app, maar dan slimmer.</p></div></div>
+  </div>
+</section>
+
+<section class="wat-je-krijgt">
+  <span class="sec-label">Wat je krijgt</span>
+  <h2>Vijf manieren waarop WeFi voor jou werkt</h2>
+  <div class="voordelen-list">
+    <div class="voordeel"><div class="voordeel-num">1</div><div><h3>WFI — Digitaal aandeel met groei</h3><p>100% eigendom van de gemeenschap. Geen pre-sale, geen voorkeursallocatie. Eerlijke verdeling zonder centrale sturing. Uitgifte loopt 6+ jaar met ingebouwde schaarstecontrole.</p></div></div>
+    <div class="voordeel"><div class="voordeel-num">2</div><div><h3>Bankaandelen — Echte eigendom</h3><p>Vroege deelnemers ontvangen certificaten die tot 5% aandelenbelang vertegenwoordigen in de kerntechnologie van WeFi.</p></div></div>
+    <div class="voordeel"><div class="voordeel-num">3</div><div><h3>Winstdeling — 50% terug naar jou</h3><p>50% van alle inkomsten stroomt terug naar de gemeenschap. Elke kaartbetaling, elke transactie — de helft komt naar jou.</p></div></div>
+    <div class="voordeel"><div class="voordeel-num">4</div><div><h3>Energy Beloningen — Dagelijks rendement</h3><p>Dagelijks samengesteld rendement. Elke dag dat je erin blijft, groeit het.</p></div></div>
+    <div class="voordeel"><div class="voordeel-num">5</div><div><h3>Volledig bankplatform</h3><p>Betaalpas bij 140 miljoen verkooppunten. Tot 18% jaarlijks rendement. Krediet zonder papierwerk. Volledig bankieren lanceert Q2 2026.</p><div class="voordeel-tags"><span>140M+ verkooppunten</span><span>Tot 18% rendement</span><span>Krediet zonder papierwerk</span><span>NFC-kaart</span></div></div></div>
+  </div>
+</section>
+
+<section class="founders">
+  <span class="sec-label">De mensen achter WeFi</span>
+  <h2>Geen beginners.<br>Mensen die op het hoogste niveau bouwden.</h2>
+  <div class="founders-grid">
+    <div class="founder-card">
+      <div class="founder-avatar">RC</div>
+      <div class="founder-info">
+        <h3>Reeve Collins</h3>
+        <span class="founder-role">Voorzitter · Medeoprichter</span>
+        <p>Medeoprichter van Tether — het grootste stablecoin ter wereld met <strong>$90B+ dagelijks volume</strong>.</p>
+      </div>
+    </div>
+    <div class="founder-card">
+      <div class="founder-avatar">MS</div>
+      <div class="founder-info">
+        <h3>Maksym Sakharov</h3>
+        <span class="founder-role">Group CEO</span>
+        <p>Architect van WeFi's visie en technologie. Bouwde het platform van de grond af op.</p>
+      </div>
+    </div>
+    <div class="founder-card">
+      <div class="founder-avatar">KS</div>
+      <div class="founder-info">
+        <h3>Khaled Suleiman</h3>
+        <span class="founder-role">Bestuurslid</span>
+        <p>Oud-CEO van de National Bank of Abu Dhabi. Weet precies hoe het oude systeem werkt — en waarom het moet veranderen.</p>
+      </div>
+    </div>
+    <div class="founder-card">
+      <div class="founder-avatar">RR</div>
+      <div class="founder-info">
+        <h3>Roman Rossov</h3>
+        <span class="founder-role">Productdirecteur</span>
+        <p>Ex-Wise — de wereldleider in internationale betalingen. Bouwt nu bij WeFi wat hij bij Wise begon.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="community">
+  <span class="sec-label">Samen sterker</span>
+  <h2>Meer dan een platform — een community</h2>
+  <p class="community-intro">WeFi is niet alleen een app. Het is een groep mensen die elkaar helpt, tips deelt en samen financiële vrijheid opbouwt.</p>
+  <div class="community-grid">
+    <div class="community-card"><span class="community-icon">🤝</span><h3>Mensen helpen mensen</h3><p>200.000+ deelnemers wereldwijd. Ervaringen delen, vragen stellen, van elkaar leren.</p></div>
+    <div class="community-card"><span class="community-icon">💬</span><h3>Samenwerking, geen concurrentie</h3><p>Iemand die jij uitnodigt profiteert, en jij ook. Dat creëert echte verbinding.</p></div>
+    <div class="community-card"><span class="community-icon">🌍</span><h3>Actief in 80+ landen</h3><p>Van Rotterdam tot Rio — overal zijn mensen bezig met hetzelfde doel.</p></div>
+    <div class="community-card"><span class="community-icon">✨</span><h3>Iedereen begint ergens</h3><p>Geen cryptokennis nodig. De community staat klaar om je wegwijs te maken.</p></div>
+  </div>
+</section>
+
+<section class="summary">
+  <div class="summary-box reveal">
+    <p>Je krijgt de <strong>snelheid van crypto</strong>, maar het voelt gewoon als je normale bankapp. Geen ingewikkelde wallets, geen jargon. Gewoon: jouw geld, jouw controle, <strong class="pink">jouw rendement</strong>.</p>
+  </div>
+</section>
+
+<div class="wefi-sign">
+  <div class="wefi-sign-inner">
+    <div class="wefi-logo-big">We<span>Fi</span> — The Future is Now</div>
+    <p class="wefi-tagline-nl" id="wefi-tag-nl">De bank van de toekomst</p>
+    <p class="wefi-tagline-de" id="wefi-tag-de" style="display:none">Die Bank der Zukunft</p>
+    <p class="wefi-tagline-en" id="wefi-tag-en" style="display:none">The bank of the future</p>
+  </div>
+</div>
+
+<section class="about">
+  <span class="sec-label">Wie staat hier achter?</span>
+  <h2>Over mij</h2>
+  <div class="about-grid">
+    <div>
+      <img src="data:image/jpeg;base64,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" class="about-photo">
+      <span class="about-name">Wilhelmina Thewissen</span>
+      <span class="about-sub">Onafhankelijk WeFi Partner</span>
+    </div>
+    <div class="about-text">
+      <p class="about-intro">"Mijn bankrekening werd zomaar geblokkeerd en ik kon nergens heen voor hulp. Toen wist ik: dit moet anders."</p>
+      <p>Ik reis graag met mijn camper en geniet van de natuur, samen met mijn trouwe honden Terrence, Ismo en Dobi, en mijn katten Sjonnie en Sjimmie. Maar toen mijn bankrekening plotseling zonder duidelijke reden werd geblokkeerd, stond mijn wereld even stil. Je voelt je machteloos als een grote instantie beslist over jouw eigen geld.</p>
+      <p>Dat was het moment dat ik besloot niet langer afhankelijk te zijn van het traditionele, trage banksysteem. Ik ging op zoek naar een alternatief waar je écht zelf de controle hebt, waar transacties secondenwerk zijn in plaats van dagen, en waar je geld niet stilstaat om te verstoffen.</p>
+      <div class="about-cards">
+        <div class="about-card">
+          <span class="about-icon">🐕</span>
+          <h3>Vrijheid om te leven</h3>
+          <p>Dankzij WeFi kan ik zorgeloos op pad met de camper en mijn dieren, wetende dat niemand zomaar mijn financiën kan bevriezen.</p>
+        </div>
+        <div class="about-card">
+          <span class="about-icon">🌍</span>
+          <h3>De toekomst is nu</h3>
+          <p>Het is tijd voor een eerlijker systeem dat vóór ons werkt, niet tegen ons. Bouw je met me mee aan financiële onafhankelijkheid?</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="contact">
+  <h2>Vragen? Laten we praten.</h2>
+  <p class="contact-sub">Wil je weten hoe je jouw account opzet of hoe het precies werkt? Stuur me gerust een berichtje.</p>
+  <div class="contact-buttons">
+    <a href="https://wa.me/31646833703" class="wa-btn" target="_blank">💬 WhatsApp mij</a>
+    <a href="https://app.wefi.co/register?ref=ba0mv9yjo5" class="register-btn" target="_blank">🚀 Direct registreren</a>
+  </div>
+  <p class="risk-note">Investeren brengt risico's met zich mee. Dit is geen officieel financieel advies.</p>
+</section>
+
+</div><div id="de" class="lang">
+
+<section class="hero">
+  <span class="hero-label">Finanzen neu denken</span>
+  <h1>Die Schnelligkeit von Krypto.<br>Das Gefühl Ihrer <em>normalen</em> Bank-App.</h1>
+  <p class="hero-body">Was Banken Ihnen nie erzählen: Sie sind langsam und sie entscheiden über Ihr Geld. WeFi löst das.</p>
+  <a href="https://app.wefi.co/register?ref=ba0mv9yjo5" class="hero-cta" target="_blank">Jetzt testen →</a>
+</section>
+<div class="divider"></div>
+
+<section class="problem">
+  <span class="sec-label">Das Problem</span>
+  <h2>Was Banken Ihnen nie erzählen</h2>
+  <p class="problem-body">Die meisten Menschen merken das erst, wenn es zu spät ist.</p>
+  <div class="problem-list">
+    <div class="fault"><span class="fault-x">✕</span><h3>Eine Bank kann pleitegehen</h3><p>Nicht all Ihr Geld ist gedeckt. Bei einem Bankrun gibt es einfach nicht genug, um alle auszuzahlen.</p></div>
+    <div class="fault"><span class="fault-x">✕</span><h3>Die Bank entscheidet über Ihr Geld</h3><p>Sie bestimmen, wie viel Sie abheben dürfen und von wem Sie Geld empfangen können.</p></div>
+    <div class="fault"><span class="fault-x">✕</span><h3>Sie kontrollieren alles</h3><p>Ständige Fragen darüber, woher Ihr Geld kommt.</p></div>
+    <div class="fault"><span class="fault-x">✕</span><h3>Kaum Zinsen</h3><p>Manchmal zahlen Sie sogar dafür, Ihr Geld zu parken. In der Zwischenzeit verdient die Bank selbst daran.</p></div>
+    <div class="fault"><span class="fault-x">✕</span><h3>Inflation frisst Ihre Ersparnisse auf</h3><p>Sie können nicht gegen die Inflation ansparen. Ihr Geld steht still, während die Kaufkraft sinkt.</p></div>
+    <div class="fault"><span class="fault-x">✕</span><h3>Ab 2028: Steuer auf nicht realisierte Gewinne</h3><p>Sie zahlen Steuern auf Gewinne, die Sie noch gar nicht bar ausgezahlt bekommen haben.</p></div>
+  </div>
+  <div class="problem-quote"><p>"Kurzgesagt: Ihr Geld verstaubt, während andere daran verdienen. Es musste einen besseren Weg geben – und ich habe ihn gefunden."</p></div>
+</section>
+
+<section class="old-system">
+  <span class="sec-label">Warum Banken so langsam sind</span>
+  <h2>600 Jahre alte Infrastruktur</h2>
+  <div class="old-stat">
+    <div class="old-num">600+</div>
+    <p class="old-text">Moderne Banken existieren bereits seit dem <strong>15. Jahrhundert</strong>. Das Zahlungsnetzwerk SWIFT stammt aus dem Jahr <strong>1973</strong> und funktioniert im Kern immer noch gleich. Die 3 Tage Wartezeit? Kein technisches Problem – einfach ein System, das nie aktualisiert wurde. WeFi hingegen schon.</p>
+  </div>
+</section>
+
+<section class="solution">
+  <span class="sec-label">Warum WeFi funktioniert</span>
+  <h2>Drei Gründe, die den Unterschied machen</h2>
+  <p class="solution-intro">Keine lange Liste von Funktionen. Nur die drei Dinge, auf die es wirklich ankommt.</p>
+  <div class="reasons">
+    <div class="reason"><div class="reason-num">1</div><div><h3>Sie behalten die Kontrolle</h3><p>Keine Bank kann Ihre Transaktion blockieren. Sie bestimmen, was mit Ihrem Geld passiert.</p></div></div>
+    <div class="reason"><div class="reason-num">2</div><div><h3>Geld ist in 3 Sekunden da, nicht in 3 Tagen</h3><p>Überweisungen sind blitzschnell. Keine Wartezeiten, keine "Werktage", kein Aufwand.</p></div></div>
+    <div class="reason"><div class="reason-num">3</div><div><h3>Zinsen nutzen ohne 10 Krypto-Apps zu lernen</h3><p>Sie müssen kein Krypto-Experte sein. WeFi funktioniert einfach – wie eine normale App, nur klüger.</p></div></div>
+  </div>
+</section>
+
+<section class="wat-je-krijgt">
+  <span class="sec-label">Was Sie bekommen</span>
+  <h2>Fünf Wege, wie WeFi für Sie arbeitet</h2>
+  <div class="voordelen-list">
+    <div class="voordeel"><div class="voordeel-num">1</div><div><h3>WFI — Digitaler Anteil mit Wachstum</h3><p>100% Eigentum der Community. Kein Pre-Sale, keine bevorzugte Zuteilung. Faire Verteilung ohne zentrale Steuerung. Die Ausgabe läuft über 6+ Jahre mit integrierter Verknappungskontrolle.</p></div></div>
+    <div class="voordeel"><div class="voordeel-num">2</div><div><h3>Bankaktien — Echtes Eigentum</h3><p>Frühe Teilnehmer erhalten Zertifikate, die bis zu 5% Aktienanteil an der Kerntechnologie von WeFi repräsentieren.</p></div></div>
+    <div class="voordeel"><div class="voordeel-num">3</div><div><h3>Gewinnbeteiligung — 50% zurück an Sie</h3><p>50% aller Einnahmen fließen zurück an die Community. Jede Kartenzahlung, jede Transaktion – die Hälfte gehört Ihnen.</p></div></div>
+    <div class="voordeel"><div class="voordeel-num">4</div><div><h3>Energy Belohnungen — Tägliche Rendite</h3><p>Täglich aufgezinste Rendite. Jeden Tag, den Sie dabei bleiben, wächst es.</p></div></div>
+    <div class="voordeel"><div class="voordeel-num">5</div><div><h3>Vollständige Bankplattform</h3><p>Debitkarte für 140 Millionen Akzeptanzstellen. Bis zu 18% jährliche Rendite. Kredite ohne Papierkram. Das vollständige Banking startet im Q2 2026.</p><div class="voordeel-tags"><span>140M+ Akzeptanzstellen</span><span>Bis zu 18% Rendite</span><span>Kredit ohne Papierkram</span><span>NFC-Karte</span></div></div></div>
+  </div>
+</section>
+
+<section class="founders">
+  <span class="sec-label">Die Menschen hinter WeFi</span>
+  <h2>Keine Anfänger.<br>Menschen, die auf höchstem Niveau gebaut haben.</h2>
+  <div class="founders-grid">
+    <div class="founder-card">
+      <div class="founder-avatar">RC</div>
+      <div class="founder-info">
+        <h3>Reeve Collins</h3>
+        <span class="founder-role">Vorsitzender · Mitgründer</span>
+        <p>Mitgründer von Tether – dem größten Stablecoin der Welt mit über <strong>90 Mrd. $ täglichem Volumen</strong>.</p>
+      </div>
+    </div>
+    <div class="founder-card">
+      <div class="founder-avatar">MS</div>
+      <div class="founder-info">
+        <h3>Maksym Sakharov</h3>
+        <span class="founder-role">Group CEO</span>
+        <p>Architekt der Vision und Technologie von WeFi. Hat die Plattform von Grund auf aufgebaut.</p>
+      </div>
+    </div>
+    <div class="founder-card">
+      <div class="founder-avatar">KS</div>
+      <div class="founder-info">
+        <h3>Khaled Suleiman</h3>
+        <span class="founder-role">Vorstandsmitglied</span>
+        <p>Ehemaliger CEO der National Bank of Abu Dhabi. Weiß genau, wie das alte System funktioniert – und warum es sich ändern muss.</p>
+      </div>
+    </div>
+    <div class="founder-card">
+      <div class="founder-avatar">RR</div>
+      <div class="founder-info">
+        <h3>Roman Rossov</h3>
+        <span class="founder-role">Produktdirektor</span>
+        <p>Ex-Wise – dem weltweit führenden Anbieter für internationale Zahlungen. Baut nun bei WeFi das weiter, was er bei Wise begonnen hat.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="community">
+  <span class="sec-label">Gemeinsam stärker</span>
+  <h2>Mehr als eine Plattform — eine Community</h2>
+  <p class="community-intro">WeFi ist nicht nur eine App. Es ist eine Gruppe von Menschen, die sich gegenseitig helfen, Tipps teilen und gemeinsam finanzielle Freiheit aufbauen.</p>
+  <div class="community-grid">
+    <div class="community-card"><span class="community-icon">🤝</span><h3>Menschen helfen Menschen</h3><p>200.000+ Teilnehmer weltweit. Erfahrungen teilen, Fragen stellen, voneinander lernen.</p></div>
+    <div class="community-card"><span class="community-icon">💬</span><h3>Zusammenarbeit statt Konkurrenz</h3><p>Wenn Sie jemanden einladen, profitiert diese Person – und Sie auch. Das schafft echte Verbindung.</p></div>
+    <div class="community-card"><span class="community-icon">🌍</span><h3>Aktiv in 80+ Ländern</h3><p>Von Rotterdam bis Rio – überall arbeiten Menschen an demselben Ziel.</p></div>
+    <div class="community-card"><span class="community-icon">✨</span><h3>Jeder fängt mal an</h3><p>Keine Krypto-Kenntnisse erforderlich. Die Community steht bereit, um Ihnen den Weg zu zeigen.</p></div>
+  </div>
+</section>
+
+<section class="summary">
+  <div class="summary-box reveal">
+    <p>Sie erhalten die <strong>Schnelligkeit von Krypto</strong>, aber es fühlt sich einfach wie Ihre normale Bank-App an. Keine komplizierten Wallets, kein Fachjargon. Einfach: Ihr Geld, Ihre Kontrolle, <strong class="pink">Ihre Rendite</strong>.</p>
+  </div>
+</section>
+
+<div class="wefi-sign">
+  <div class="wefi-sign-inner">
+    <div class="wefi-logo-big">We<span>Fi</span> — The Future is Now</div>
+    <p class="wefi-tagline-nl" style="display:none">De bank van de toekomst</p>
+    <p class="wefi-tagline-de">Die Bank der Zukunft</p>
+    <p class="wefi-tagline-en" style="display:none">The bank of the future</p>
+  </div>
+</div>
+
+<section class="about">
+  <span class="sec-label">Wer steht dahinter?</span>
+  <h2>Über mich</h2>
+  <div class="about-grid">
+    <div>
+      <img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAYGBgYHBgcICAcKCwoLCg8ODAwODxYQERAREBYiFRkVFRkVIh4kHhweJB42KiYmKjY+NDI0PkxERExfWl98fKcBBgYGBgcGBwgIBwoLCgsKDw4MDA4PFhAREBEQFiIVGRUVGRUiHiQeHB4kHjYqJiYqNj40MjQ+TERETF9aX3x8p//CABEIBkAEsAMBIgACEQEDEQH/xAAyAAACAwEBAQAAAAAAAAAAAAABAgADBAUGBwEBAQEBAQEAAAAAAAAAAAAAAAECAwQF/9oADAMBAAIQAxAAAAL0sE355we8F4dtYx1zHavenZjXnp6DlZzmstqp9GXfmV0dRtTk2acPLW1KaOetddG/rnbj6HH7zZk6lOLz+lifeRFpxaZH4WhbK7aXY6PZT1pOdb0M2y6s1/n0nM69W5AyVW+vrdJ5TH2uYZ+hjsyZBEu087Wvo8OP0Pd5qn1XkM0WyzkmN3yTo8fR1zGvmNDNbnUs11zQddLebrUnEmfR0ZPLnq5/RKLpq1KIs4Xfn3bfTjn491Bo79LXRqUtJokQGQgiK1NdeNFQc2QAVneVWY6yCTZDDUMIDJZJCAyEkhJISSEkhJISCstmDoEkhJISSEkhJIRWWx+B6DzdV8rq8nN91Zmu3xvoqvTj5+/AHn1ne4O7TIdXOXJdpzcnR08VbjsYtWTobCmbhvbUx47zaFdJM2vadrj7/AEYwU25edsposzbdeXTmTK451JbTtdvz39Zh2c5eTqZ7Xl51liXV1oz3O/pcLR2m7zG58ze1VlcGroZuVq6fOuOnszJ0l2bU5xad+POhVaMUJbLk6M9gtcJ06ulX6cYlw7fJ0ocZs3opSemelxu7w++Lt+D0e5ycHe42deopxdfpgCVZ6PQb1EJBICAZ5bKFGNSFZSscWwsBidQEmwEwkMskhJJCSQkMAZCSQkkIJWWVK28h6bdZo2ZdXPpJJEkhCIGCEi5jUvN6Gpf5f03lobk9Tly+/C0fOOVkpby9GpSlrZ1fPdDraelz9Ws6OVpx4mes387XuHd7Y89V0jm8s1vz6DdzdGYGsy9M+gbldn048/O3y8MteuvjvHpu6W5y6vWeSNfN6vPxpCqta1Zc4aVNlp1Z9OrzGv3dLirrpzJVZdVOy3JZWIk0t1WjnG6OHT1z6XBU3fHEq31c94qr8/Hdtq9i45b6Ofqi2nbza9XP1+rnjz2rx1Xh318dvZlTrkvVJL+lxzp6nnauh3V2ihpmZiQgkAU1V05rKDnUAERmYDFrAxlkMNSGWSGAMhJCCGEkhJISSEkhAUKXWnrzspyvKOlg6JRry6ue5JCSQkqyG3JllGSE6vL6usr5f0nm86PM6POjvZVHDL3bE3OYm3Xy1yH18/N3W87VNXpRo7Zy5gnOauxxbtTa+PN3iaa6/N0LU3lmWralG+lmjYlvTGO7Rz7LNCWWd/y2jNvKV7MPm63V02SGwUWy6myTo6+W0rXa+d3t2EWcpUN2XV2WTN3xgvW/zbfSExM+Tp4F3AU+nnm3bNm5xl6PK47v8AS+Z9H25ctRzc0322cN06M1VWYbKW9S7ub0xnsW7NS8dTeeJ6PVp1o1o+yXSEIAQKJbM6rjRkVWQvCuzUCxsBJsBhSSGpJCQwkkJJCSQkkJJCSQkkIrV2V4dWPeYr1y3_HB0LKdFF/PcmbKbMtMoSQkhIQafpc/o3OPg9rkZ1mw6c8vVdNXmZJb6Lvy4OfRh4dN617cObm7eH0YsfHm4dNFNouZdXbjXf4Pc5vu487TzLPN27fD1Uayt+eYuuJvXGuvDLZbgs1jqZ7s+5U9O6TJk7fGbvrSvmuS07tgvq5Zz7c18u3Ig2o62C/sdqq9zTz4/G0V3VYvRoraZbTRtlx5uvf6udua7k9MEonl7dJ0Xvz5kvzcta8XUw4umpenbd5z0/ne0uUbOdZX6fo55eo1c6NS9gIYEAKa66c1kkzqASA7MBi1gJOpDCAw2AyEkJJISSEkhJISSEkhIYSSAhBEeuzPi2YtSyqxTRtxbbMVdb42JIGQEkhJIQg1v" class="about-photo">
+      <span class="about-name">Wilhelmina Thewissen</span>
+      <span class="about-sub">Unabhängige WeFi-Partnerin</span>
+    </div>
+    <div class="about-text">
+      <p class="about-intro">"Mein Bankkonto wurde einfach so blockiert und ich konnte nirgends Hilfe bekommen. Da wusste ich: Das muss sich ändern."</p>
+      <p>Ich reise leidenschaftlich gerne mit meinem Wohnmobil und genieße die Natur, zusammen mit meinen treuen Hunden Terrence, Ismo und Dobi sowie meinen Katzen Sjonnie und Sjimmie. Doch als mein Bankkonto plötzlich ohne ersichtlichen Grund gesperrt wurde, stand meine Welt für einen Moment still. Man fühlt sich völlig machtlos, wenn eine große Institution einfach über das eigene Geld entscheidet.</p>
+      <p>Das war der Moment, in dem ich beschloss, nicht länger vom traditionellen, langsamen Banksystem abhängig zu sein. Ich machte mich auf die Suche nach einer Alternative, bei der man die Kontrolle wirklich selbst behält, bei der Transaktionen Sekundensache statt tagelange Wartezeit sind und das Geld nicht ungenutzt verstaubt.</p>
+      <div class="about-cards">
+        <div class="about-card">
+          <span class="about-icon">🐕</span>
+          <h3>Freiheit zum Leben</h3>
+          <p>Dank WeFi kann ich unbesorgt mit dem Wohnmobil und meinen Tieren unterwegs sein, im Wissen, dass niemand einfach so meine Finanzen einfrieren kann.</p>
+        </div>
+        <div class="about-card">
+          <span class="about-icon">🌍</span>
+          <h3>Die Zukunft ist jetzt</h3>
+          <p>Es ist Zeit für ein faireres System, das für uns arbeitet und nicht gegen uns. Baust du mit mir gemeinsam an finanzieller Unabhängigkeit?</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="contact">
+  <h2>Fragen? Lassen Sie uns sprechen.</h2>
+  <p class="contact-sub">Möchten Sie wissen, wie Sie Ihr Konto einrichten oder wie es genau funktioniert? Schreiben Sie mir gerne eine Nachricht.</p>
+  <div class="contact-buttons">
+    <a href="https://wa.me/31646833703" class="wa-btn" target="_blank">💬 WhatsApp senden</a>
+    <a href="https://app.wefi.co/register?ref=ba0mv9yjo5" class="register-btn" target="_blank">🚀 Direkt registrieren</a>
+  </div>
+  <p class="risk-note">Investitionen bringen Risiken mit sich. Dies ist keine offizielle Finanzberatung.</p>
+</section>
+
+</div><div id="en" class="lang">
+
+<section class="hero">
+  <span class="hero-label">Rethinking Finance</span>
+  <h1>The speed of crypto.<br>The feel of your <em>regular</em> bank app.</h1>
+  <p class="hero-body">What banks never tell you: they are slow, and they decide about your money. WeFi fixes that.</p>
+  <a href="https://app.wefi.co/register?ref=ba0mv9yjo5" class="hero-cta" target="_blank">Try it yourself →</a>
+</section>
+<div class="divider"></div>
+
+<section class="problem">
+  <span class="sec-label">The Problem</span>
+  <h2>What banks never tell you</h2>
+  <p class="problem-body">Most people don't realize this — until it's too late.</p>
+  <div class="problem-list">
+    <div class="fault"><span class="fault-x">✕</span><h3>A bank can go bankrupt</h3><p>Not all your money is covered. In a bank run, there is simply not enough to pay everyone out.</p></div>
+    <div class="fault"><span class="fault-x">✕</span><h3>The bank decides about your money</h3><p>They determine how much you can withdraw and from whom you can receive funds.</p></div>
+    <div class="fault"><span class="fault-x">✕</span><h3>They control everything</h3><p>Constant questions about where your money comes from.</p></div>
+    <div class="fault"><span class="fault-x">✕</span><h3>Hardly any interest</h3><p>Sometimes you pay to store your money. Meanwhile, the bank profits from it.</p></div>
+    <div class="fault"><span class="fault-x">✕</span><h3>Inflation eats your savings</h3><p>You cannot save your way out of inflation. Your money stands still while purchasing power drops.</p></div>
+    <div class="fault"><span class="fault-x">✕</span><h3>From 2028: tax on unrealized gains</h3><p>You pay tax on profits you haven't even cashed out yet.</p></div>
+  </div>
+  <div class="problem-quote"><p>"In short: Your money is gathering dust while others profit from it. There had to be a better way — and I found it."</p></div>
+</section>
+
+<section class="old-system">
+  <span class="sec-label">Why banks are so slow</span>
+  <h2>600-year-old infrastructure</h2>
+  <div class="old-stat">
+    <div class="old-num">600+</div>
+    <p class="old-text">Modern banks have existed since the <strong>15th century</strong>. The SWIFT payment network dates back to <strong>1973</strong> and core operations remain unchanged. That 3-day waiting time? Not a technical issue — just a system that was never updated. WeFi is.</p>
+  </div>
+</section>
+
+<section class="solution">
+  <span class="sec-label">Why WeFi works</span>
+  <h2>Three reasons that make the difference</h2>
+  <p class="solution-intro">No long list of features. Just the three things that truly matter.</p>
+  <div class="reasons">
+    <div class="reason"><div class="reason-num">1</div><div><h3>You keep control</h3><p>No bank can block your transaction. You decide what happens to your money.</p></div></div>
+    <div class="reason"><div class="reason-num">2</div><div><h3>Money arrives in 3 seconds, not 3 days</h3><p>Transfers are lightning fast. No waiting times, no "business days", no hassle.</p></div></div>
+    <div class="reason"><div class="reason-num">3</div><div><h3>Earn rewards without learning 10 crypto apps</h3><p>You don't need to be a crypto expert. WeFi just works — like a normal app, but smarter.</p></div></div>
+  </div>
+</section>
+
+<section class="wat-je-krijgt">
+  <span class="sec-label">What you get</span>
+  <h2>Five ways WeFi works for you</h2>
+  <div class="voordelen-list">
+    <div class="voordeel"><div class="voordeel-num">1</div><div><h3>WFI — Digital share with growth</h3><p>100% community-owned. No pre-sale, no venture allocations. Fair distribution without central authority. Issuance spans over 6+ years with built-in scarcity control.</p></div></div>
+    <div class="voordeel"><div class="voordeel-num">2</div><div><h3>Bank Shares — Real ownership</h3><p>Early participants receive certificates representing up to a 5% equity stake in WeFi's core technology infrastructure.</p></div></div>
+    <div class="voordeel"><div class="voordeel-num">3</div><div><h3>Profit Sharing — 50% back to you</h3><p>50% of all platform revenues flow back to the community. Every card payment, every transaction — half comes to you.</p></div></div>
+    <div class="voordeel"><div class="voordeel-num">4</div><div><h3>Energy Rewards — Daily compounding</h3><p>Compounded yields paid out daily. Every single day you stay committed, your share grows.</p></div></div>
+    <div class="voordeel"><div class="voordeel-num">5</div><div><h3>Complete banking platform</h3><p>Debit card accepted at 140 million locations. Up to 18% annual yield. Credit access without paperwork. Full banking services launching Q2 2026.</p><div class="voordeel-tags"><span>140M+ touchpoints</span><span>Up to 18% yield</span><span>Paperless credit</span><span>NFC Card</span></div></div></div>
+  </div>
+</section>
+
+<section class="founders">
+  <span class="sec-label">The people behind WeFi</span>
+  <h2>No beginners.<br>People who built at the highest level.</h2>
+  <div class="founders-grid">
+    <div class="founder-card">
+      <div class="founder-avatar">RC</div>
+      <div class="founder-info">
+        <h3>Reeve Collins</h3>
+        <span class="founder-role">Chairman · Co-founder</span>
+        <p>Co-founder of Tether — the world's largest stablecoin with <strong>$90B+ daily volume</strong>.</p>
+      </div>
+    </div>
+    <div class="founder-card">
+      <div class="founder-avatar">MS</div>
+      <div class="founder-info">
+        <h3>Maksym Sakharov</h3>
+        <span class="founder-role">Group CEO</span>
+        <p>Architect of WeFi's vision and technology. Built the platform from the ground up.</p>
+      </div>
+    </div>
+    <div class="founder-card">
+      <div class="founder-avatar">KS</div>
+      <div class="founder-info">
+        <h3>Khaled Suleiman</h3>
+        <span class="founder-role">Board Member</span>
+        <p>Former CEO of National Bank of Abu Dhabi. Knows exactly how the old system operates — and why it needs to change.</p>
+      </div>
+    </div>
+    <div class="founder-card">
+      <div class="founder-avatar">RR</div>
+      <div class="founder-info">
+        <h3>Roman Rossov</h3>
+        <span class="founder-role">Product Director</span>
+        <p>Ex-Wise — the global leader in cross-border payments. Now building at WeFi what he pioneered at Wise.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="community">
+  <span class="sec-label">Stronger together</span>
+  <h2>More than a platform — a community</h2>
+  <p class="community-intro">WeFi is not just an app. It's a group of people helping each other, sharing tips, and building financial freedom together.</p>
+  <div class="community-grid">
+    <div class="community-card"><span class="community-icon">🤝</span><h3>People helping people</h3><p>200,000+ participants globally. Sharing experiences, asking questions, learning together.</p></div>
+    <div class="community-card"><span class="community-icon">💬</span><h3>Collaboration over competition</h3><p>When you invite someone, they benefit, and so do you. It creates real alignment.</p></div>
+    <div class="community-card"><span class="community-icon">🌍</span><h3>Active in 80+ countries</h3><p>From Rotterdam to Rio — people everywhere are moving toward the same goal.</p></div>
+    <div class="community-card"><span class="community-icon">✨</span><h3>Everyone starts somewhere</h3><p>No crypto experience required. The community is here to guide you all the way.</p></div>
+  </div>
+</section>
+
+<section class="summary">
+  <div class="summary-box reveal">
+    <p>You get the <strong>speed of crypto</strong>, but it feels just like your regular banking app. No complicated wallets, no jargon. Plain and simple: your money, your control, <strong class="pink">your yield</strong>.</p>
+  </div>
+</section>
+
+<div class="wefi-sign">
+  <div class="wefi-sign-inner">
+    <div class="wefi-logo-big">We<span>Fi</span> — The Future is Now</div>
+    <p class="wefi-tagline-nl" style="display:none">De bank van de toekomst</p>
+    <p class="wefi-tagline-de" style="display:none">Die Bank der Zukunft</p>
+    <p class="wefi-tagline-en">The bank of the future</p>
+  </div>
+</div>
+
+<section class="about">
+  <span class="sec-label">Who is behind this?</span>
+  <h2>About me</h2>
+  <div class="about-grid">
+    <div>
+      <img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAYGBgYHBgcICAcKCwoLCg8ODAwODxYQERAREBYiFRkVFRkVIh4kHhweJB42KiYmKjY+NDI0PkxERExfWl98fKcBBgYGBgcGBwgIBwoLCgsKDw4MDA4PFhAREBEQFiIVGRUVGRUiHiQeHB4kHjYqJiYqNj40MjQ+TERETF9aX3x8p//CABEIBkAEsAMBIgACEQEDEQH/xAAyAAACAwEBAQAAAAAAAAAAAAABAgADBAUGBwEBAQEBAQEAAAAAAAAAAAAAAAECAwQF/9oADAMBAAIQAxAAAAL0sE355we8F4dtYx1zHavenZjXnp6DlZzmstqp9GXfmV0dRtTk2acPLW1KaOetddG/rnbj6HH7zZk6lOLz+lifeRFpxaZH4WhbK7aXY6PZT1pOdb0M2y6s1/n0nM69W5AyVW+vrdJ5TH2uYZ+hjsyZBEu087Wvo8OP0Pd5qn1XkM0WyzkmN3yTo8fR1zGvmNDNbnUs11zQddLebrUnEmfR0ZPLnq5/RKLpq1KIs4Xfn3bfTjn491Bo79LXRqUtJokQGQgiK1NdeNFQc2QAVneVWY6yCTZDDUMIDJZJCAyEkhJISSEkhJISCstmDoEkhJISSEkhJIRWWx+B6DzdV8rq8nN91Zmu3xvoqvTj5+/AHn1ne4O7TIdXOXJdpzcnR08VbjsYtWTobCmbhvbUx47zaFdJM2vadrj7/AEYwU25edsposzbdeXTmTK451JbTtdvz39Zh2c5eTqZ7Xl51liXV1oz3O/pcLR2m7zG58ze1VlcGroZuVq6fOuOnszJ0l2bU5xad+POhVaMUJbLk6M9gtcJ06ulX6cYlw7fJ0ocZs3opSemelxu7w++Lt+D0e5ycHe42deopxdfpgCVZ6PQb1EJBICAZ5bKFGNSFZSscWwsBidQEmwEwkMskhJJCSQkMAZCSQkkIJWWVK28h6bdZo2ZdXPpJJEkhCIGCEi5jUvN6Gpf5f03lobk9Tly+/C0fOOVkpby9GpSlrZ1fPdDraelz9Ws6OVpx4mes387XuHd7Y89V0jm8s1vz6DdzdGYGsy9M+gbldn048/O3y8MteuvjvHpu6W5y6vWeSNfN6vPxpCqta1Zc4aVNlp1Z9OrzGv3dLirrpzJVZdVOy3JZWIk0t1WjnG6OHT1z6XBU3fHEq31c94qr8/Hdtq9i45b6Ofqi2nbza9XP1+rnjz2rx1Xh318dvZlTrkvVJL+lxzp6nnauh3V2ihpmZiQgkAU1V05rKDnUAERmYDFrAxlkMNSGWSGAMhJCCGEkhJISSEkhAUKXWnrzspyvKOlg6JRry6ue5JCSQkqyG3JllGSE6vL6usr5f0nm86PM6POjvZVHDL3bE3OYm3Xy1yH18/N3W87VNXRo7Zy5gnOauxxbtTa+PN3iaa6/N0LU3lmWralG+lmjYlvTGO7Rz7LNCWWd/y2jNvKV7MPm63V02SGwUWy6myTo6+W0rXa+d3t2EWcpUN2XV2WTN3xgvW/zbfSExM+Tp4F3AU+nnm3bNm5xl6PK47v8AS+Z9H25ctRzc0322cN06M1VWYbKW9S7ub0xnsW7NS8dTeeJ6PVp0o1o+yXSEIAQKJbM6rjRkVWQvCuzUCxsBJsBhSSGpJCQwkkJJCSQkkJJCSQkkIrV2V4dWPeYr1y39HB0LKdFF/PcmbKbMtMoSQkhIQafpc/o3OPg9rkZ1mw6c8vVdNXmZJb6Lvy4OfRh4dN617cObm7eH0YsfHm4dNFNouZdXbjXf4Pc5vu487TzLPN27fD1Uayt+eYuuJvXGuvDLZbgs1jqZ7s+5U9O6TJk7fGbvrSvmuS07tgvq5Zz7c18u3Ig2o62C/sdqq9zTz4/G0V3VYvRoraZbTRtlx5uvf6udua7k9MEonl7dJ0Xvz5kvzcta8XUw4umpenbd5z0/ne0uUbOdZX6fo55eo1c6NS9gIYEAKa66c1kkzqASA7MBi1gJOpDCAw2AyEkJJISSEkhJISSEkhIYSSAhBEeuzPi2YtSyqxTRtxbbMVdb42JIGQEkhJIQg1v" class="about-photo">
+      <span class="about-name">Wilhelmina Thewissen</span>
+      <span class="about-sub">Independent WeFi Partner</span>
+    </div>
+    <div class="about-text">
+      <p class="about-intro">"My bank account was blocked out of nowhere and there was no one to turn to for help. That's when I knew: things have to change."</p>
+      <p>I love traveling with my camper and enjoying nature, together with my loyal dogs Terrence, Ismo, and Dobi, and my cats Sjonnie and Sjimmie. But when my bank account was suddenly blocked without any clear reason, my world stood still. You feel completely powerless when a large institution decides over your own money.</p>
+      <p>That was the exact moment I decided to stop depending on the traditional, slow banking system. I went looking for an alternative where you truly keep control, where transactions take seconds instead of days, and where your money doesn't just sit around gathering dust.</p>
+      <div class="about-cards">
+        <div class="about-card">
+          <span class="about-icon">🐕</span>
+          <h3>Freedom to Live</h3>
+          <p>Thanks to WeFi, I can travel worry-free with my camper and my animals, knowing that no one can suddenly freeze my finances.</p>
+        </div>
+        <div class="about-card">
+          <span class="about-icon">🌍</span>
+          <h3>The Future is Now</h3>
+          <p>It's time for a fairer system that works for us, not against us. Will you join me in building financial independence?</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="contact">
+  <h2>Questions? Let's talk.</h2>
+  <p class="contact-sub">Want to know how to set up your account or how it works exactly? Feel free to send me a message.</p>
+  <div class="contact-buttons">
+    <a href="https://wa.me/31646833703" class="wa-btn" target="_blank">💬 WhatsApp me</a>
+    <a href="https://app.wefi.co/register?ref=ba0mv9yjo5" class="register
